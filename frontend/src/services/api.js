@@ -1,3 +1,7 @@
+//Este archivo configura Axios para que, antes de enviar cada petición a Flask, revise si hay un 
+// JWT disponible y, si lo hay, lo envíe en la cabecera.
+
+
 import axios from 'axios' //traemos axios porque lo usamos para comunicrnos con Flask
 import { useAuthStore } from '@/stores/auth'//permite acceder al jwt q guardamos al iniciar sesion
 

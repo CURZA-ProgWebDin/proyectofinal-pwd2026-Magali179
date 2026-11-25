@@ -1,3 +1,4 @@
+
 <template>
     <div>
 
@@ -5,31 +6,23 @@
 
             <h1 class="titulo-app">Librería Suipacha</h1>
 
+            <!-- Menu de navegacion -->
             <nav class="menu-superior">
 
                 <RouterLink
                     v-if="authStore.is_authenticated"
                     to="/libros"
                     class="opcion-menu"
->
+                >
                     <img src="@/assets/icons/libro.svg" alt="Libros">
                     <span>Libros</span>
                 </RouterLink>
 
                 <RouterLink
                     v-if="authStore.is_authenticated"
-                    to="/usuarios"
-                    class="opcion-menu"
->
-                    <img src="@/assets/icons/usuario.svg" alt="Usuarios">
-                    <span>Usuarios</span>
-                </RouterLink>
-
-                <RouterLink
-                    v-if="authStore.is_authenticated"
                     to="/categorias"
                     class="opcion-menu"
->
+                >
                     <img src="@/assets/icons/categoria.svg" alt="Categorías">
                     <span>Categorías</span>
                 </RouterLink>
@@ -38,21 +31,47 @@
                     v-if="authStore.is_authenticated"
                     to="/movimientos"
                     class="opcion-menu"
->
+                >
                     <img src="@/assets/icons/movimientos.svg" alt="Movimientos">
                     <span>Movimientos</span>
                 </RouterLink>
-                
+
                 <RouterLink
                     v-if="authStore.is_authenticated"
                     to="/proveedores"
                     class="opcion-menu"
->
+                >
                     <img src="@/assets/icons/proveedor.svg" alt="Proveedores">
                     <span>Proveedores</span>
                 </RouterLink>
 
             </nav>
+
+            <!-- Usuario y cierre de sesion -->
+            <div
+                v-if="authStore.is_authenticated"
+                class="menu-sesion"
+            >
+
+                <RouterLink
+                    to="/usuarios"
+                    class="opcion-menu"
+                >
+                    <img src="@/assets/icons/usuario.svg" alt="Usuario">
+                    <span>{{ authStore.auth_user }}</span>
+                </RouterLink>
+
+                <button
+                    type="button"
+                    class="boton-logout"
+                    @click="cerrarSesion"
+                    title="Cerrar sesión"
+                >
+                    <img src="@/assets/icons/log-out.svg" alt="Cerrar sesión">
+                    <span>Salir</span>
+                </button>
+
+            </div>
 
         </header>
 
@@ -62,15 +81,31 @@
 </template>
 
 <script setup>
-import { useAuthStore } from '@/stores/auth'//traemos store de autenticacion
 
-const authStore = useAuthStore() //instancia del store para poder consultar, decidir si libro esta bloqueado o habilitado
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+// Instancia del store de autenticacion
+const authStore = useAuthStore()
+
+// Instancia del router
+const router = useRouter()
+
+// Funcion para cerrar sesion
+const cerrarSesion = () => {
+
+    authStore.logout()
+
+    router.push('/login')
+
+}
+
 </script>
 
 <style scoped>
 
 .barra-superior {
-    height: 75px;
+    min-height: 75px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -90,6 +125,12 @@ const authStore = useAuthStore() //instancia del store para poder consultar, dec
     gap: 25px;
 }
 
+.menu-sesion {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
 .opcion-menu {
     display: flex;
     align-items: center;
@@ -104,4 +145,26 @@ const authStore = useAuthStore() //instancia del store para poder consultar, dec
     height: 28px;
 }
 
+.boton-logout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    color: #392714;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.boton-logout img {
+    width: 28px;
+    height: 28px;
+}
+
+.boton-logout:hover {
+    opacity: 0.75;
+}
+
 </style>
+

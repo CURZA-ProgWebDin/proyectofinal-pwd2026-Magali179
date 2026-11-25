@@ -19,6 +19,15 @@ export const useAuthStore = defineStore('auth', () => {
         is_authenticated.value = true
 
     }
+    // cerrar sesion
+     const logout = () => {
+
+        auth_user.value = ''
+        jwt.value = ''
+        rol_user.value = ''
+        is_authenticated.value = false
+
+    }
 
     return {  //"Estas son las cosas del Store que quiero 
     // que estén disponibles para los componentes que lo utilicen."
@@ -26,7 +35,8 @@ export const useAuthStore = defineStore('auth', () => {
         jwt,
         rol_user,
         is_authenticated,
-        login
+        login,
+        logout
     }
 
 })
