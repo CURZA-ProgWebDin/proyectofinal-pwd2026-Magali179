@@ -47,7 +47,8 @@ const router = createRouter({
     name: 'categorias',
     component: () => import('../views/CategoriasView.vue'),
     meta: {
-        requiresAuth: true
+        requiresAuth: true,
+        requiresAdmin: true
     },  
 },
 {
@@ -55,7 +56,8 @@ const router = createRouter({
     name: 'proveedores',
     component: () => import('../views/ProveedoresView.vue'),
     meta: {
-        requiresAuth: true
+        requiresAuth: true,
+        requiresAdmin: true
     },  
 },
 {
@@ -77,14 +79,21 @@ const router = createRouter({
 
   ],
 })
-router.beforeEach((to) => { //Antes de cada navegación, revisá si se cumplen las condiciones.
+router.beforeEach((to) => {
 
     const authStore = useAuthStore()
 
-    if (to.meta.requiresAuth && !authStore.is_authenticated) { //¿La ruta a la que quiero ir tiene requiresAuth: true?
-      //Si la ruta requiere autenticación Y el usuario no está autenticado...entonces redirige al login
+    // Verificar si el usuario inició sesión
+    if (to.meta.requiresAuth && !authStore.is_authenticated) {
         return '/login'
     }
+
+    // Verificar si la ruta requiere permisos de administrador
+    if (to.meta.requiresAdmin && authStore.rol_user !== 'admin') {
+        return '/inicio'
+    }
+
+    // Evitar que un usuario autenticado vuelva al login
     if (to.name === 'login' && authStore.is_authenticated) {
         return '/inicio'
     }

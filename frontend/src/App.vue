@@ -18,8 +18,10 @@
                     <span>Libros</span>
                 </RouterLink>
 
+                <!--usuario inicia sesion y rol es admin-->
                 <RouterLink
-                    v-if="authStore.is_authenticated"
+                
+                    v-if="authStore.is_authenticated && authStore.rol_user === 'admin'"
                     to="/categorias"
                     class="opcion-menu"
                 >
@@ -36,8 +38,9 @@
                     <span>Movimientos</span>
                 </RouterLink>
 
+                <!--usuario inicia sesion y rol es admin-->
                 <RouterLink
-                    v-if="authStore.is_authenticated"
+                    v-if="authStore.is_authenticated && authStore.rol_user === 'admin'"
                     to="/proveedores"
                     class="opcion-menu"
                 >
@@ -58,7 +61,7 @@
                     class="opcion-menu"
                 >
                     <img src="@/assets/icons/usuario.svg" alt="Usuario">
-                    <span>{{ authStore.auth_user }}</span>
+                    <span>{{ authStore.rol_user === 'admin' ? 'admin' : authStore.auth_user }}</span>
                 </RouterLink>
 
                 <button

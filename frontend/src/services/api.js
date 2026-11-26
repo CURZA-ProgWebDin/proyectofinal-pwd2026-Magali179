@@ -11,14 +11,15 @@ const api = axios.create({   //creamos nuestra propia instancia de axios llamada
 
 api.interceptors.request.use((config) => {//antes de enviar la petición, ejecuta esta función
 
-    const authStore = useAuthStore()//obtenemos store de autenticacion
+    const authStore = useAuthStore()// accedemos al store de pinia donde guardamos los datos del
+    //  usuario que inició sesión
 
     if (authStore.jwt) {//preguntamos si tenemos un jwt guardado en el store de autenticacion
         config.headers.Authorization = `Bearer ${authStore.jwt}`//si tenemos jwt, lo agregamos 
         // a la cabecera de la petición
     }
 
-    return config
+    return config //[permite que axios continue y envie la peticion con la cabecera configurada
 })
 
 export default api  //permite importar esta configuración desde otros archivos
