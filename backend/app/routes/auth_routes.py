@@ -2,8 +2,10 @@
 from flask import Blueprint, request
 from app.controllers.auth_controller import AuthController
 '''crea el blueprint de autenticacion'''
-auth_bp = Blueprint('auth', __name__)
-
+auth_bp = Blueprint('auth', __name__) 
+'''"blueprint" es la funcion de flask que crea el grupo de rutas de autenticacion'''
+'''"auth" es el nombre que le damos a ese grupo'''
+'''"__name__" es el nombre del archivo donde se encuentra este blueprint'''
 @auth_bp.route('/register', methods=['POST'])
 def register():
     '''obtiene los datos enviados por el frontend y guarda datos para pasarlos al controller'''
