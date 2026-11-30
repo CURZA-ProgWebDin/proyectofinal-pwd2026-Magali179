@@ -1,89 +1,33 @@
+
 <template>
     <div class="proveedores-page">
 
-        <h1>Proveedores</h1>
+        <div class="encabezado-proveedores">
+            <div>
+                <h1>Proveedores</h1>
+                <p>Gestión de proveedores de Librería Suipacha</p>
+            </div>
 
-        <p>Gestión de proveedores de Librería Suipacha</p>
+            <button
+                type="button"
+                class="btn-nuevo"
+                @click="abrirFormulario"
+            >
+                Nuevo proveedor
+            </button>
+        </div>
 
-        <div
-            v-if="mensaje"
-            class="mensaje-exito"
-        >
+        <div v-if="mensaje" class="mensaje-exito">
             {{ mensaje }}
         </div>
 
         <div
-            v-if="errores.length"
+            v-if="errores.length && !modalVisible"
             class="mensaje-error"
         >
-            <p
-                v-for="error in errores"
-                :key="error"
-            >
+            <p v-for="error in errores" :key="error">
                 {{ error }}
             </p>
-        </div>
-
-        <div class="proveedor-formulario">
-
-            <h2>
-                {{ editando ? 'Editar proveedor' : 'Nuevo proveedor' }}
-            </h2>
-
-            <p>* Campos obligatorios</p>
-
-            <form @submit.prevent="guardarProveedor">
-
-                <div class="campo">
-                    <label>Nombre *</label>
-
-                    <input
-                        type="text"
-                        v-model="formulario.nombre"
-                    >
-                </div>
-
-                <div class="campo">
-                    <label>Contacto</label>
-
-                    <input
-                        type="text"
-                        v-model="formulario.contacto"
-                    >
-                </div>
-
-                <div class="campo">
-                    <label>Teléfono</label>
-
-                    <input
-                        type="text"
-                        v-model="formulario.telefono"
-                    >
-                </div>
-
-                <div class="campo">
-                    <label>Email</label>
-
-                    <input
-                        type="email"
-                        v-model="formulario.email"
-                    >
-                </div>
-
-                <button type="submit">
-                    {{ editando ? 'Modificar' : 'Guardar' }}
-                </button>
-
-                <button
-                    v-if="editando"
-                    type="button"
-                    @click="cancelarEdicion"
-                >
-                    Cancelar
-                </button>
-
-            </form>
-
         </div>
 
         <div class="proveedores-lista">
@@ -95,7 +39,6 @@
             </p>
 
             <table v-else>
-
                 <thead>
                     <tr>
                         <th>Nombre</th>
@@ -107,12 +50,10 @@
                 </thead>
 
                 <tbody>
-
                     <tr
                         v-for="proveedor in proveedores"
                         :key="proveedor.id"
                     >
-
                         <td>{{ proveedor.nombre }}</td>
                         <td>{{ proveedor.contacto }}</td>
                         <td>{{ proveedor.telefono }}</td>
@@ -121,6 +62,7 @@
                         <td>
                             <button
                                 type="button"
+                                class="btn-editar"
                                 @click="editarProveedor(proveedor)"
                             >
                                 Editar
@@ -128,18 +70,97 @@
 
                             <button
                                 type="button"
+                                class="btn-eliminar"
                                 @click="eliminarProveedor(proveedor.id)"
                             >
                                 Eliminar
                             </button>
                         </td>
-
                     </tr>
-
                 </tbody>
-
             </table>
 
+        </div>
+
+        <!-- Ventana modal -->
+        <div
+            v-if="modalVisible"
+            class="modal-fondo"
+            @click.self="cancelarFormulario"
+        >
+            <div class="modal-contenido">
+
+                <button
+                    type="button"
+                    class="btn-cerrar"
+                    @click="cancelarFormulario"
+                >
+                    &times;
+                </button>
+
+                <h2>
+                    {{ editando ? 'Editar proveedor' : 'Nuevo proveedor' }}
+                </h2>
+
+                <p class="obligatorios">* Campos obligatorios</p>
+
+                <div v-if="errores.length" class="mensaje-error">
+                    <p v-for="error in errores" :key="error">
+                        {{ error }}
+                    </p>
+                </div>
+
+                <form @submit.prevent="guardarProveedor">
+
+                    <div class="campo">
+                        <label>Nombre *</label>
+                        <input
+                            type="text"
+                            v-model="formulario.nombre"
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label>Contacto</label>
+                        <input
+                            type="text"
+                            v-model="formulario.contacto"
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label>Teléfono</label>
+                        <input
+                            type="text"
+                            v-model="formulario.telefono"
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label>Email</label>
+                        <input
+                            type="email"
+                            v-model="formulario.email"
+                        >
+                    </div>
+
+                    <div class="botones-formulario">
+                        <button type="submit" class="btn-guardar">
+                            {{ editando ? 'Modificar' : 'Guardar' }}
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-cancelar"
+                            @click="cancelarFormulario"
+                        >
+                            Cancelar
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
         </div>
 
     </div>
@@ -158,6 +179,7 @@ const mensaje = ref('')
 
 const editando = ref(false)
 const proveedorEditandoId = ref(null)
+const modalVisible = ref(false)
 
 const formulario = ref({
     nombre: '',
@@ -211,9 +233,9 @@ const guardarProveedor = async () => {
         mensaje.value = respuesta.message
 
         limpiarFormulario()
+        modalVisible.value = false
 
-        await proveedoresStore.getProveedores()
-        proveedores.value = proveedoresStore.proveedores
+        await cargarProveedores()
 
     } catch (error) {
         if (error.response?.data?.errores) {
@@ -230,6 +252,13 @@ const guardarProveedor = async () => {
     }
 }
 
+const abrirFormulario = () => {
+    limpiarFormulario()
+    errores.value = []
+    mensaje.value = ''
+    modalVisible.value = true
+}
+
 const editarProveedor = (proveedor) => {
     editando.value = true
     proveedorEditandoId.value = proveedor.id
@@ -243,6 +272,13 @@ const editarProveedor = (proveedor) => {
 
     errores.value = []
     mensaje.value = ''
+    modalVisible.value = true
+}
+
+const cancelarFormulario = () => {
+    limpiarFormulario()
+    errores.value = []
+    modalVisible.value = false
 }
 
 const eliminarProveedor = async (id) => {
@@ -254,8 +290,7 @@ const eliminarProveedor = async (id) => {
 
         mensaje.value = respuesta.message
 
-        await proveedoresStore.getProveedores()
-        proveedores.value = proveedoresStore.proveedores
+        await cargarProveedores()
 
     } catch (error) {
         if (error.response?.data?.message) {
@@ -288,76 +323,45 @@ onMounted(() => {
     padding: 30px;
 }
 
-.proveedores-page h1 {
+.encabezado-proveedores {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.encabezado-proveedores h1 {
     margin-bottom: 10px;
 }
 
-.proveedores-page > p {
-    margin-bottom: 20px;
+.encabezado-proveedores p {
+    margin: 0;
 }
 
-.proveedor-formulario {
-    margin-top: 30px;
-    margin-bottom: 40px;
-}
-
-.proveedor-formulario h2 {
-    margin-bottom: 20px;
-}
-
-.campo {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 15px;
-    max-width: 500px;
-}
-
-.campo label {
-    margin-bottom: 5px;
-    font-weight: bold;
-}
-
-.campo input,
-.campo textarea {
-    padding: 8px;
-    border: 1px solid #8b5e3c;
-    border-radius: 4px;
-}
-
-.campo textarea {
-    min-height: 80px;
-    resize: vertical;
-}
-
-.botones-formulario {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.botones-formulario button {
-    padding: 8px 15px;
-    border-radius: 4px;
+button {
     cursor: pointer;
 }
 
+.btn-nuevo,
 .btn-guardar {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 5px;
     background-color: #8b5e3c;
     color: white;
-    border: none;
 }
 
-.btn-cancelar {
-    background-color: white;
-    color: #8b5e3c;
-    border: 1px solid #8b5e3c;
+.btn-nuevo:hover,
+.btn-guardar:hover {
+    background-color: #70472e;
 }
 
-.lista-proveedores {
-    margin-top: 30px;
+.proveedores-lista {
+    margin-top: 25px;
 }
 
-.lista-proveedores h2 {
+.proveedores-lista h2 {
     margin-bottom: 15px;
 }
 
@@ -368,8 +372,8 @@ table {
 
 th,
 td {
-    padding: 8px 10px;
-    border: 3px solid #8b5e3c;
+    padding: 10px;
+    border: 2px solid #8b5e3c;
     text-align: left;
 }
 
@@ -377,18 +381,22 @@ th {
     font-weight: bold;
 }
 
-button {
+.btn-editar,
+.btn-eliminar {
+    padding: 7px 12px;
+    margin-right: 5px;
+    border: none;
+    border-radius: 4px;
+    color: white;
     cursor: pointer;
 }
 
-.btn-editar,
+.btn-editar {
+    background-color: #8b5e3c;
+}
+
 .btn-eliminar {
-    padding: 6px 10px;
-    margin-right: 5px;
-    border-radius: 4px;
-    border: 1px solid #8b5e3c;
-    background-color: white;
-    color: #8b5e3c;
+    background-color: #a94442;
 }
 
 .mensaje-error {
@@ -401,8 +409,88 @@ button {
     margin-top: 10px;
 }
 
+/* Fondo de la ventana modal */
+.modal-fondo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+/* Contenido de la ventana modal */
+.modal-contenido {
+    position: relative;
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-contenido h2 {
+    margin-bottom: 15px;
+}
+
+.btn-cerrar {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    background: none;
+    color: #8b5e3c;
+    font-size: 28px;
+}
+
 .obligatorios {
-    margin-top: 10px;
+    margin-bottom: 20px;
     font-size: 14px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+.campo label {
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.campo input {
+    padding: 9px;
+    border: 1px solid #8b5e3c;
+    border-radius: 4px;
+}
+
+.botones-formulario {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.botones-formulario button {
+    padding: 9px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-cancelar {
+    background-color: white;
+    color: #8b5e3c;
+    border: 1px solid #8b5e3c;
+}
+
+.btn-cancelar:hover {
+    background-color: #f6d3a7;
 }
 </style>

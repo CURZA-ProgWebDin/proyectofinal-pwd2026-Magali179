@@ -1,4 +1,5 @@
 
+
 <template>
     <div>
 
@@ -18,9 +19,8 @@
                     <span>Libros</span>
                 </RouterLink>
 
-                <!--usuario inicia sesion y rol es admin-->
+                <!-- Categorias: solo administrador -->
                 <RouterLink
-                
                     v-if="authStore.is_authenticated && authStore.rol_user === 'admin'"
                     to="/categorias"
                     class="opcion-menu"
@@ -38,7 +38,7 @@
                     <span>Movimientos</span>
                 </RouterLink>
 
-                <!--usuario inicia sesion y rol es admin-->
+                <!-- Proveedores: solo administrador -->
                 <RouterLink
                     v-if="authStore.is_authenticated && authStore.rol_user === 'admin'"
                     to="/proveedores"
@@ -48,21 +48,31 @@
                     <span>Proveedores</span>
                 </RouterLink>
 
+                <!-- Usuarios: solo administrador -->
+                <RouterLink
+                    v-if="authStore.is_authenticated && authStore.rol_user === 'admin'"
+                    to="/usuarios"
+                    class="opcion-menu"
+                >
+                    <img src="@/assets/icons/usuarios.svg" alt="Usuarios">
+                    <span>Usuarios</span>
+                </RouterLink>
+
             </nav>
 
-            <!-- Usuario y cierre de sesion -->
+            <!-- Usuario que inició sesión y cierre de sesión -->
             <div
                 v-if="authStore.is_authenticated"
                 class="menu-sesion"
             >
 
-                <RouterLink
-                    to="/usuarios"
-                    class="opcion-menu"
-                >
+                <!-- Identificacion del usuario, sin navegacion -->
+                <div class="opcion-menu">
                     <img src="@/assets/icons/usuario.svg" alt="Usuario">
-                    <span>{{ authStore.rol_user === 'admin' ? 'admin' : authStore.auth_user }}</span>
-                </RouterLink>
+                    <span>
+                        {{ authStore.rol_user === 'admin' ? 'admin' : authStore.auth_user }}
+                    </span>
+                </div>
 
                 <button
                     type="button"
@@ -170,4 +180,3 @@ const cerrarSesion = () => {
 }
 
 </style>
-
