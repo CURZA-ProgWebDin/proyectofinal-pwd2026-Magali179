@@ -10,6 +10,7 @@
                 <h1>Libros</h1>
 
                 <button
+                    v-if="authStore.rol_user === 'admin'"
                     type="button"
                     class="btn-agregar"
                     @click="abrirFormulario"
@@ -26,7 +27,7 @@
 
             <!-- Errores cuando el modal esta cerrado -->
             <div
-                v-if="errores.length && !mostrarFormulario"
+                v-if="errores.length && !modalVisible"
                 class="mensaje-error"
             >
                 <p v-for="(error, index) in errores" :key="index">
@@ -54,7 +55,7 @@
                             <th>Stock</th>
                             <th>Categoría</th>
                             <th>Proveedor</th>
-                            <th>Acciones</th>
+                            <th v-if="authStore.rol_user === 'admin'">Acciones</th>
                         </tr>
                     </thead>
 
@@ -78,17 +79,7 @@
                                 {{ obtenerNombreProveedor(producto.proveedor_id) }}
                             </td>
 
-                            <td>
-
-                                <RouterLink
-                                    :to="{
-                                        path: '/movimientos',
-                                        query: { producto_id: producto.id }
-                                    }"
-                                    class="btn-seleccionar"
-                                >
-                                    Seleccionar
-                                </RouterLink>
+                            <td v-if="authStore.rol_user === 'admin'">
 
                                 <button
                                     type="button"
@@ -118,9 +109,9 @@
         </div>
 
         
-<!-- Modal de creacion y edicion -->
+<!-- Modal de creacion y edicion PROPS Y EMITS-->
 <ModalFormulario
-    v-if="mostrarFormulario"
+    v-if="modalVisible"
     :titulo="editando ? 'Editar libro' : 'Nuevo libro'"
     @cerrar="cancelarFormulario"
 >
@@ -251,10 +242,16 @@ import ModalFormulario from '@/components/ModalFormulario.vue'
 import { useProductosStore } from '@/stores/productos'
 import { useCategoriasStore } from '@/stores/categorias'
 import { useProveedoresStore } from '@/stores/proveedores'
+import { useLoadingStore } from '@/stores/loading' /* permite q este archivo pueda utilizar el store */ 
+import { useAuthStore } from '@/stores/auth'
+/* de carga loadingStore.js */
 
 const productosStore = useProductosStore()
 const categoriasStore = useCategoriasStore()
 const proveedoresStore = useProveedoresStore()
+const authStore = useAuthStore()
+const loadingStore = useLoadingStore() /* constante q sera la referencia q utizamos para acceder */
+/*  al store de carga */
 
 const obtenerNombreCategoria = (categoriaId) => {
     const categoria = categoriasStore.categorias.find(
@@ -273,7 +270,7 @@ const obtenerNombreProveedor = (proveedorId) => {
 }
 
 // Control del formulario y del modal
-const mostrarFormulario = ref(false)
+const modalVisible = ref(false)
 const editando = ref(false)
 const productoId = ref(null)
 
@@ -295,9 +292,17 @@ const formulario = ref({
 
 // Cargar productos, categorias y proveedores
 const cargarDatos = async () => {
-    await productosStore.getProductos()
-    await categoriasStore.getCategorias()
-    await proveedoresStore.getProveedores()
+
+    loadingStore.mostrarLoading()
+
+    try {
+        await productosStore.getProductos()
+        await categoriasStore.getCategorias()
+        await proveedoresStore.getProveedores()
+
+    } finally {
+        loadingStore.ocultarLoading()
+    }
 }
 
 // Limpiar formulario
@@ -323,13 +328,13 @@ const limpiarFormulario = () => {
 const abrirFormulario = () => {
     limpiarFormulario()
     mensaje.value = ''
-    mostrarFormulario.value = true
+    modalVisible.value = true
 }
 
 // Cerrar modal y cancelar
 const cancelarFormulario = () => {
     limpiarFormulario()
-    mostrarFormulario.value = false
+    modalVisible.value = false
 }
 
 // Guardar o modificar un libro
@@ -395,6 +400,7 @@ const guardarProducto = async () => {
         categoria_id: formulario.value.categoria_id,
         proveedor_id: formulario.value.proveedor_id || null
     }
+    loadingStore.mostrarLoading()
 
     try {
 
@@ -419,7 +425,7 @@ const guardarProducto = async () => {
 
         // Limpiar y cerrar el modal
         limpiarFormulario()
-        mostrarFormulario.value = false
+        modalVisible.value = false
 
     } catch (error) {
 
@@ -436,14 +442,21 @@ const guardarProducto = async () => {
             errores.value = ['Ocurrió un error al guardar el libro']
 
         }
+    } finally {
+
+        loadingStore.ocultarLoading()
+
     }
 }
+
 
 // Obtener un libro y abrir el modal para editar
 const editarProducto = async (id) => {
 
     errores.value = []
     mensaje.value = ''
+
+    loadingStore.mostrarLoading()
 
     try {
 
@@ -463,20 +476,25 @@ const editarProducto = async (id) => {
 
         productoId.value = id
         editando.value = true
-        mostrarFormulario.value = true
+        modalVisible.value = true
 
     } catch (error) {
 
         errores.value = ['No se pudo cargar el libro']
 
+    } finally {
+
+        loadingStore.ocultarLoading()
+
     }
 }
-
 // Eliminar un libro
 const eliminarProducto = async (id) => {
 
     errores.value = []
     mensaje.value = ''
+
+    loadingStore.mostrarLoading()
 
     try {
 
@@ -497,9 +515,13 @@ const eliminarProducto = async (id) => {
             errores.value = ['No se pudo eliminar el libro']
 
         }
+
+    } finally {
+
+        loadingStore.ocultarLoading()
+
     }
 }
-
 // Cargar datos al ingresar a la vista
 onMounted(async () => {
     await cargarDatos()

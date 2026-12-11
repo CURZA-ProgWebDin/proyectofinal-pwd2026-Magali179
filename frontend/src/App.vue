@@ -38,6 +38,16 @@
                     <span>Movimientos</span>
                 </RouterLink>
 
+                <!-- Ventas: administrador y operadores -->
+                <RouterLink
+                    v-if="authStore.is_authenticated"
+                    to="/ventas"
+                    class="opcion-menu"
+>
+                    <img src="@/assets/icons/ventas.svg" alt="Ventas">
+                    <span>Ventas</span>
+                </RouterLink>
+
                 <!-- Proveedores: solo administrador -->
                 <RouterLink
                     v-if="authStore.is_authenticated && authStore.rol_user === 'admin'"
@@ -58,6 +68,7 @@
                     <span>Usuarios</span>
                 </RouterLink>
 
+                
             </nav>
 
             <!-- Usuario que inició sesión y cierre de sesión -->
@@ -70,7 +81,7 @@
                 <div class="opcion-menu">
                     <img src="@/assets/icons/usuario.svg" alt="Usuario">
                     <span>
-                        {{ authStore.rol_user === 'admin' ? 'admin' : authStore.auth_user }}
+                        {{ authStore.rol_user === 'admin' ? 'Admin-Soto' : authStore.auth_user }}
                     </span>
                 </div>
 
@@ -87,19 +98,30 @@
             </div>
 
         </header>
+        <Loading v-if="loadingStore.isLoading" /> <!-- si mostrar o no animacion de carga -->
+        <main class="fondo-aplicacion">
+       
 
         <RouterView />
+        </main>
 
     </div>
 </template>
 
 <script setup>
 
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { useRouter } from 'vue-router' /* permite navegar entre rutas */
+import { useAuthStore } from '@/stores/auth' /* permite acceder al estado de autenticacion */
+import Loading from '@/components/Loading.vue' /* importa el componente que reproduce la animacion */
+import { useLoadingStore } from '@/stores/loading' /* permite acceder al estado global de carga */
 
 // Instancia del store de autenticacion
 const authStore = useAuthStore()
+console.log('Rol del usuario:', authStore.rol_user)
+console.log('¿Es administrador?', authStore.rol_user === 'Admin-Soto')
+console.log('App.vue se ejecutó')
+
+const loadingStore = useLoadingStore() /* creamos instancia del store para que funcione la animacion */
 
 // Instancia del router
 const router = useRouter()
@@ -116,6 +138,16 @@ const cerrarSesion = () => {
 </script>
 
 <style scoped>
+
+.fondo-aplicacion {
+    min-height: 100vh;
+    background-image:
+        linear-gradient(rgba(255, 248, 238, 0.65), rgba(255, 248, 238, 0.65)),
+        url('@/assets/images/fondo-libreria.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
 
 .barra-superior {
     min-height: 75px;

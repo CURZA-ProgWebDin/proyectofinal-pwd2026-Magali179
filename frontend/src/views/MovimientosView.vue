@@ -195,7 +195,9 @@ import { useAuthStore } from '@/stores/auth'
 //Tenemos 2 stores porque necesitamos 2 tipos de info
 import { useRoute } from 'vue-router'//nos permite leer el id q viene en la url
 import { useProductosStore } from '@/stores/productos'//nos permite buscar los datos del libro seleccionado
-import { useUsuariosStore } from '@/stores/usuarios'//con el id busca en el store el nombre del usuario
+import { useUsuariosStore } from '@/stores/usuarios'
+import { useLoadingStore } from '@/stores/loading'
+//con el id busca en el store el nombre del usuario
 
 const movimientosStore = useMovimientosStore()// Utilizar el store de movientos dentro de MovimientosView
 // crea el acceso l store de moviminetos dentro de ese componente
@@ -216,6 +218,7 @@ const cantidad = ref(1)//Guarda cantidad de libros a vender
 const motivo = ref('Venta')//Motivo del movimiento, venta
 const errorMovimiento = ref('')//Guarda mensaje si ocurre error al registrar el movimiento
 const mensajeMovimiento = ref('')//Guarda mensaje de confirmacion de movimiento, venta
+const loadingStore = useLoadingStore()
 
 const columnas = computed(() => {//columnas-varibles/crea una propiedad llamada columnas
 
@@ -227,19 +230,7 @@ const columnas = computed(() => {//columnas-varibles/crea una propiedad llamada 
 
 })
 
-const mostrarValor = (valor) => {//funcion "moswtrarValor"/ preprara un nvalor antes de mostrarlo en cada tabls(mostrarValor)
 
-    if (valor === null || valor === undefined) {// si valor es 0 o nulo retorna texto vacio ''
-        return ''
-    }
-
-    if (typeof valor === 'object') {//que tipo de dato, si es objeto retornamos texto. si no es null
-        //undefined ni objeto retornamos valor original
-        return JSON.stringify(valor)
-    }
-
-    return valor
-}
 const obtenerNombreLibro = (productoId) => {//la funcion ecibe id, busca en productoStore y devuelve el nombre
   const producto = productosStore.productos.find(
     producto => producto.id === productoId
@@ -266,50 +257,38 @@ const formatearFecha = (fecha) => {
     })
 }
 
-const mostrarTodos = async () => {// funcion mostrarTodos/obj. cargar mov de todos los uduarios
+const mostrarTodos = async () => {
+    errores.value = []
+    mostrandoMisMovimientos.value = false
 
-    errores.value = [] // antes de consultar limpiamos lista de errores, vuelve a estar vacia
-    mostrandoMisMovimientos.value = false// q tipo de mov estamos mostrando, si es false=todos mov
-    //si es true= misMovimientos
-    //como vamosa mostrar todos los mov es "false"
+    loadingStore.mostrarLoading()
 
     try {
-
-        await movimientosStore.getMovimientos()//pedimos los movimientos y llamammos getMovimientos()
-
-        movimientos.value = movimientosStore.movimientos// si obtenemos mov lo mostramos enn tabla
-        // y si falla? entramos al catch/guardamos mensaje dentro de nuestro array de errores
+        await movimientosStore.getMovimientos()
+        movimientos.value = movimientosStore.movimientos
     } catch (error) {
-
-        errores.value = [
-            'No se pudieron cargar los movimientos'
-        ]
-
+        errores.value = ['No se pudieron cargar los movimientos']
+    } finally {
+        loadingStore.ocultarLoading()
     }
-
 }
 
-const mostrarMisMovimientos = async () => {// funcion mis mostrarMisMovimientos
+const mostrarMisMovimientos = async () => {
+    errores.value = []
+    mostrandoMisMovimientos.value = true
 
-    errores.value = []//antees de consulta limpiamos los errores anteriores
-    mostrandoMisMovimientos.value = true//true= estamos mostrando nuesttos movimientos
+    loadingStore.mostrarLoading()
 
-    try {//en este bloque intentaremos mostrar movimientos
-
-        const respuesta = await movimientosStore.getMisMovimientos()//llamamos al store, pero prrimero
-        //guardamos en "respuesta" lo que devuelcve el store
-
-        movimientos.value = respuesta //guardamos movimientos
-
-    } catch (error) {// si ocurre error, guardamos mensaje "error"
-
-        errores.value = [
-            'No se pudieron cargar tus movimientos'
-        ]
-
+    try {
+        const respuesta = await movimientosStore.getMisMovimientos()
+        movimientos.value = respuesta
+    } catch (error) {
+        errores.value = ['No se pudieron cargar tus movimientos']
+    } finally {
+        loadingStore.ocultarLoading()
     }
-
 }
+
 const cargarProductoSeleccionado = async () => {
 
     const productoId = route.query.producto_id // Obtiene el ID del libro desde la URL.
@@ -395,21 +374,11 @@ onMounted(async () => {
 
 
 </script>
-
 <style scoped>
 
 .movimientos-page {
     min-height: 100vh;
     padding: 40px;
-    background-image:
-        linear-gradient(
-            rgba(255, 248, 238, 0.65),
-            rgba(255, 248, 238, 0.65)
-        ),
-        url('@/assets/images/fondo-libreria.png');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
 }
 
 .movimientos-contenido {

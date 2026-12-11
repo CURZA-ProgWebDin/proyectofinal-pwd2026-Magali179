@@ -92,122 +92,92 @@
 
         </div>
 
-        <!-- Modal de creacion y edicion -->
-        <div
+        <!-- Modal de creación y edición reutilizable -->
+        <ModalFormulario
             v-if="modalVisible"
-            class="modal-fondo"
-            @click.self="cancelarFormulario"
+            :titulo="editando ? 'Editar usuario' : 'Nuevo usuario'"
+            @cerrar="cancelarFormulario"
         >
+            <button
+                type="button"
+                class="btn-cerrar"
+                @click="cancelarFormulario"
+                aria-label="Cerrar"
+            >
+                &times;
+            </button>
 
-            <div class="modal-contenido">
+            <p class="texto-obligatorios">* Campos obligatorios</p>
 
-                <!-- Boton cerrar -->
-                <button
-                    type="button"
-                    class="btn-cerrar"
-                    @click="cancelarFormulario"
-                    aria-label="Cerrar"
-                >
-                    &times;
-                </button>
-
-                <h2>
-                    {{ editando ? 'Editar usuario' : 'Nuevo usuario' }}
-                </h2>
-
-                <p class="texto-obligatorios">* Campos obligatorios</p>
-
-                <!-- Errores del formulario -->
-                <div v-if="errores.length" class="mensaje-error">
-                    <p v-for="(error, index) in errores" :key="index">
-                        {{ error }}
-                    </p>
-                </div>
-
-                <form @submit.prevent="guardarUsuario">
-
-                    <div class="campo">
-
-                        <label for="nombre">Nombre *</label>
-
-                        <input
-                            id="nombre"
-                            type="text"
-                            v-model="formulario.nombre"
-                        >
-
-                    </div>
-
-                    <div class="campo">
-
-                        <label for="email">Email *</label>
-
-                        <input
-                            id="email"
-                            type="email"
-                            v-model="formulario.email"
-                        >
-
-                    </div>
-
-                    <div class="campo">
-
-                        <label for="rol">Rol *</label>
-
-                        <select
-                            id="rol"
-                            v-model="formulario.rol_id"
-                        >
-                            <option value="">Seleccione un rol</option>
-
-                            <option
-                                v-for="rol in roles"
-                                :key="rol.id"
-                                :value="rol.id"
-                            >
-                                {{ rol.nombre }}
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="campo">
-
-                        <label for="password">Contraseña *</label>
-
-                        <input
-                            id="password"
-                            type="password"
-                            v-model="formulario.password"
-                        >
-
-                    </div>
-
-                    <div class="botones-formulario">
-
-                        <button
-                            type="submit"
-                            class="btn-guardar"
-                        >
-                            {{ editando ? 'Modificar' : 'Crear usuario' }}
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn-cancelar"
-                            @click="cancelarFormulario"
-                        >
-                            Cancelar
-                        </button>
-
-                    </div>
-
-                </form>
-
+            <!-- Errores del formulario -->
+            <div v-if="errores.length" class="mensaje-error">
+                <p v-for="(error, index) in errores" :key="index">
+                    {{ error }}
+                </p>
             </div>
 
-        </div>
+            <form @submit.prevent="guardarUsuario">
+
+                <div class="campo">
+                    <label for="nombre">Nombre *</label>
+                    <input
+                        id="nombre"
+                        type="text"
+                        v-model="formulario.nombre"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="email">Email *</label>
+                    <input
+                        id="email"
+                        type="email"
+                        v-model="formulario.email"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="rol">Rol *</label>
+                    <select
+                        id="rol"
+                        v-model="formulario.rol_id"
+                    >
+                        <option value="">Seleccione un rol</option>
+                        <option
+                            v-for="rol in roles"
+                            :key="rol.id"
+                            :value="rol.id"
+                        >
+                            {{ rol.nombre }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="password">Contraseña *</label>
+                    <input
+                        id="password"
+                        type="password"
+                        v-model="formulario.password"
+                    >
+                </div>
+
+                <div class="botones-formulario">
+                    <button type="submit" class="btn-guardar">
+                        {{ editando ? 'Modificar' : 'Crear usuario' }}
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-cancelar"
+                        @click="cancelarFormulario"
+                    >
+                        Cancelar
+                    </button>
+                </div>
+
+            </form>
+        </ModalFormulario>
 
     </div>
 </template>
@@ -216,9 +186,12 @@
 import { ref, onMounted } from 'vue'
 import { useUsuariosStore } from '@/stores/usuarios'
 import { useRolesStore } from '@/stores/roles'
+import { useLoadingStore } from '@/stores/loading'
+import ModalFormulario from '@/components/ModalFormulario.vue'
 
 const usuariosStore = useUsuariosStore()
 const rolesStore = useRolesStore()
+const loadingStore = useLoadingStore()
 
 const usuarios = ref([])
 const roles = ref([])
@@ -241,6 +214,7 @@ const formulario = ref({
 // Cargar usuarios y roles
 const cargarDatos = async () => {
     errores.value = []
+    loadingStore.mostrarLoading()
 
     try {
         await usuariosStore.getUsuarios()
@@ -251,6 +225,9 @@ const cargarDatos = async () => {
 
     } catch (error) {
         errores.value = ['No se pudieron cargar los usuarios']
+
+    } finally {
+        loadingStore.ocultarLoading()
     }
 }
 

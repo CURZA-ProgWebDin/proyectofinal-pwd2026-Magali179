@@ -7,7 +7,7 @@ proveedor_bp = Blueprint("proveedores", __name__, url_prefix="/proveedores")
 
 @proveedor_bp.route("/", methods=["GET"])
 @jwt_required()
-@rol_access("admin")
+@rol_access(["admin", "operador"])
 def get_all():
     return ProveedorController.get_all()
 

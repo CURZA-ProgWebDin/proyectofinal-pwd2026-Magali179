@@ -2,6 +2,9 @@
     <div class="login-page">
 
         <div class="login-container">
+            <div v-if="errorLogin" class="mensaje-error">
+                {{ errorLogin }}
+            </div>
 
           
             <h2 class="subtitulo-login">Iniciar Sesion</h2>
@@ -26,56 +29,59 @@
 </template>
 
 
+
 <script setup>
 import { ref } from 'vue'
-import AuthService from '@/services/AuthService'
-import { useAuthStore } from '@/stores/auth' //trae la función que nos permite
-//  acceder al store de autenticación.
-import { useRouter } from 'vue-router' //es una función que nos proporciona Vue Route
-//Nos permite obtener acceso al Router desde nuestro componente LoginView.vue.
+import { useAuthStore } from '@/stores/auth'
+import { useRouter } from 'vue-router'
 
 const usuario = ref('')
 const password = ref('')
+const errorLogin = ref('')
+
 const authStore = useAuthStore()
-const router = useRouter() //Obtenemos el objeto router, que nos permite utilizar las funciones del Router.
+const router = useRouter()
 
 const iniciarSesion = async () => {
-
-    
-
-    console.log(usuario.value)
-    console.log(password.value)
+    errorLogin.value = ''
 
     const datos = {
         nombre: usuario.value,
         password: password.value
     }
 
-    const respuesta = await AuthService.login(datos)
-    
-    authStore.login(respuesta.data)
+    const respuesta = await authStore.login(datos)
 
-    router.push('/inicio')
-
-
+    if (respuesta.status_code === 200) {
+        router.push('/inicio')
+    } else {
+        errorLogin.value = respuesta.mensaje
+    }
 }
 </script>
+
 <style scoped>
+.mensaje-error {
+    background-color: #fde8e8;
+    color: #b91c1c;
+    border: 1px solid #f5b5b5;
+    padding: 15px 20px;
+    margin: 15px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
 
     .login-page {
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-     background-image:
-        linear-gradient(rgba(255, 248, 238, 0.65), rgba(255, 248, 238, 0.65)),
-        url('@/assets/images/fondo-libreria.png');
-
-    background-size: cover;
-
-    background-position: center;
-
-    background-attachment: fixed;
+     
 }
    .login-container {
     width: 380px; /*  Define el ancho de nuestra tarjeta. */

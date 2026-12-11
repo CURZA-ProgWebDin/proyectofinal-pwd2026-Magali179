@@ -51,14 +51,8 @@ const irALogin = () => {//Funcion nllamada irALogin
 /*hace que la pantalla ocupe toda la ventana, agregar espacio interno y colocar el fondo de la
  librería con una capa clara encima.*/
 .inicio-page {
-    min-height: 100vh; /* altura mínima igual a toda la pantalla */
-    padding: 40px; /* espacio interno de 40px alrededor del contenido */
-    background-image: 
-        linear-gradient(rgba(255, 248, 238, 0.65), rgba(255, 248, 238, 0.65)),
-        url('@/assets/images/fondo-libreria.png'); /* indica donde esta la imagen que usamos como contenido*/
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed; /* mantiene el fondo fijo al desplazarse */
+    min-height: 100vh;
+    padding: 40px;
 }
 
 .inicio-contenido {

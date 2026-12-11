@@ -22,7 +22,7 @@ class AuthController:
         if email is None:
             errores.append ('El email es requerido')
         if password is None:
-            errores ('La contraseña es requerida')
+            errores.append ('La contraseña es requerida')
             
         if errores:
             return jsonify({"errores": errores}), 422
@@ -57,7 +57,7 @@ class AuthController:
         if nombre is None:
             errores.append ('El nombre es requerido')
         if password is None:
-            errores ('La contraseña es requerida')
+            errores.append ('La contraseña es requerida')
             
         if errores:
             return jsonify({'errores': errores}), 422

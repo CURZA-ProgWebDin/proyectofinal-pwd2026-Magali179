@@ -39,9 +39,11 @@ const router = createRouter({
     name: 'usuarios', /*Es el nombre interno de esta ruta dentro de Vue Router.*/
     component: () => import('../views/UsuariosView.vue'),/*Le indicamos a Vue qué vista tiene que mostrar cuando entramos a /usuarios.*/
     meta: {
-        requiresAuth: true
+        requiresAuth: true,
+        requiresAdmin: true
     },  
 },
+
 {
     path: '/categorias',
     name: 'categorias',
@@ -60,18 +62,20 @@ const router = createRouter({
         requiresAdmin: true
     },  
 },
-{
-    path: '/roles',
-    name: 'roles',
-    component: () => import('../views/RolesView.vue'),
-    meta: {
-        requiresAuth: true
-    },  
-},
+
 {
     path: '/movimientos',
     name: 'movimientos',
     component: () => import('../views/MovimientosView.vue'),
+    meta: {
+        requiresAuth: true
+    },
+},
+
+{
+    path: '/ventas',
+    name: 'ventas',
+    component: () => import('../views/VentasView.vue'),
     meta: {
         requiresAuth: true
     },

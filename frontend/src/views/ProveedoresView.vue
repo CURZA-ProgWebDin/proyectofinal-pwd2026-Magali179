@@ -1,4 +1,5 @@
 
+
 <template>
     <div class="proveedores-page">
 
@@ -63,7 +64,7 @@
                             <button
                                 type="button"
                                 class="btn-editar"
-                                @click="editarProveedor(proveedor)"
+                                @click="editarProveedor(proveedor.id)"
                             >
                                 Editar
                             </button>
@@ -82,95 +83,97 @@
 
         </div>
 
-        <!-- Ventana modal -->
-        <div
+        <!-- Modal de alta y edición -->
+        <ModalFormulario
             v-if="modalVisible"
-            class="modal-fondo"
-            @click.self="cancelarFormulario"
+            :titulo="editando ? 'Editar proveedor' : 'Nuevo proveedor'"
+            @cerrar="cancelarFormulario"
         >
-            <div class="modal-contenido">
 
-                <button
-                    type="button"
-                    class="btn-cerrar"
-                    @click="cancelarFormulario"
-                >
-                    &times;
-                </button>
+            <button
+                type="button"
+                class="btn-cerrar"
+                @click="cancelarFormulario"
+                aria-label="Cerrar"
+            >
+                &times;
+            </button>
 
-                <h2>
-                    {{ editando ? 'Editar proveedor' : 'Nuevo proveedor' }}
-                </h2>
+            <p class="obligatorios">* Campos obligatorios</p>
 
-                <p class="obligatorios">* Campos obligatorios</p>
+            <div v-if="errores.length" class="mensaje-error">
+                <p v-for="(error, index) in errores" :key="index">
+                    {{ error }}
+                </p>
+            </div>
 
-                <div v-if="errores.length" class="mensaje-error">
-                    <p v-for="error in errores" :key="error">
-                        {{ error }}
-                    </p>
+            <form @submit.prevent="guardarProveedor">
+
+                <div class="campo">
+                    <label>Nombre *</label>
+                    <input
+                        type="text"
+                        v-model="formulario.nombre"
+                    >
                 </div>
 
-                <form @submit.prevent="guardarProveedor">
+                <div class="campo">
+                    <label>Contacto</label>
+                    <input
+                        type="text"
+                        v-model="formulario.contacto"
+                    >
+                </div>
 
-                    <div class="campo">
-                        <label>Nombre *</label>
-                        <input
-                            type="text"
-                            v-model="formulario.nombre"
-                        >
-                    </div>
+                <div class="campo">
+                    <label>Teléfono</label>
+                    <input
+                        type="text"
+                        v-model="formulario.telefono"
+                    >
+                </div>
 
-                    <div class="campo">
-                        <label>Contacto</label>
-                        <input
-                            type="text"
-                            v-model="formulario.contacto"
-                        >
-                    </div>
+                <div class="campo">
+                    <label>Email</label>
+                    <input
+                        type="email"
+                        v-model="formulario.email"
+                    >
+                </div>
 
-                    <div class="campo">
-                        <label>Teléfono</label>
-                        <input
-                            type="text"
-                            v-model="formulario.telefono"
-                        >
-                    </div>
+                <div class="botones-formulario">
 
-                    <div class="campo">
-                        <label>Email</label>
-                        <input
-                            type="email"
-                            v-model="formulario.email"
-                        >
-                    </div>
+                    <button type="submit" class="btn-guardar">
+                        {{ editando ? 'Modificar' : 'Guardar' }}
+                    </button>
 
-                    <div class="botones-formulario">
-                        <button type="submit" class="btn-guardar">
-                            {{ editando ? 'Modificar' : 'Guardar' }}
-                        </button>
+                    <button
+                        type="button"
+                        class="btn-cancelar"
+                        @click="cancelarFormulario"
+                    >
+                        Cancelar
+                    </button>
 
-                        <button
-                            type="button"
-                            class="btn-cancelar"
-                            @click="cancelarFormulario"
-                        >
-                            Cancelar
-                        </button>
-                    </div>
+                </div>
 
-                </form>
+            </form>
 
-            </div>
-        </div>
+        </ModalFormulario>
 
     </div>
 </template>
 
+
 <script setup>
 import { ref, onMounted } from 'vue'
+import ModalFormulario from '@/components/ModalFormulario.vue'
 import { useProveedoresStore } from '@/stores/proveedores'
+import { useLoadingStore } from '@/stores/loading'
 
 const proveedoresStore = useProveedoresStore()
+
+const loadingStore = useLoadingStore()
 
 const proveedores = ref([])
 
@@ -191,11 +194,17 @@ const formulario = ref({
 const cargarProveedores = async () => {
     errores.value = []
 
+    loadingStore.mostrarLoading()
+
     try {
         await proveedoresStore.getProveedores()
         proveedores.value = proveedoresStore.proveedores
+
     } catch (error) {
         errores.value = ['No se pudieron cargar los proveedores']
+
+    } finally {
+        loadingStore.ocultarLoading()
     }
 }
 
@@ -259,20 +268,36 @@ const abrirFormulario = () => {
     modalVisible.value = true
 }
 
-const editarProveedor = (proveedor) => {
-    editando.value = true
-    proveedorEditandoId.value = proveedor.id
-
-    formulario.value = {
-        nombre: proveedor.nombre,
-        contacto: proveedor.contacto || '',
-        telefono: proveedor.telefono || '',
-        email: proveedor.email || ''
-    }
-
+// Editar proveedor existente
+const editarProveedor = async (id) => {
     errores.value = []
     mensaje.value = ''
-    modalVisible.value = true
+
+    loadingStore.mostrarLoading()
+
+    try {
+        const proveedor = await proveedoresStore.getProveedor(id)
+
+        
+
+        formulario.value = {
+            nombre: proveedor.nombre,
+            contacto: proveedor.contacto || '',
+            telefono: proveedor.telefono || '',
+            email: proveedor.email || ''
+        }
+
+        proveedorEditandoId.value = id
+        editando.value = true
+        modalVisible.value = true
+
+    } catch (error) {
+        errores.value = ['No se pudo cargar el proveedor']
+        
+
+    } finally {
+        loadingStore.ocultarLoading()
+    }
 }
 
 const cancelarFormulario = () => {

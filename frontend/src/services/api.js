@@ -9,7 +9,8 @@ const api = axios.create({   //creamos nuestra propia instancia de axios llamada
     baseURL: 'http://localhost:5001'  //todas las peticiones que haga api comienzan en este localhost
 })
 
-api.interceptors.request.use((config) => {//antes de enviar la petición, ejecuta esta función
+api.interceptors.request.use((config) => {//antes de enviar la petición con la instancia de axios
+// , ejecuta esta función
 
     const authStore = useAuthStore()// accedemos al store de pinia donde guardamos los datos del
     //  usuario que inició sesión

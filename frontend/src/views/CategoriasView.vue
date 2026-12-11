@@ -21,12 +21,9 @@
         <div class="encabezado-listado">
             <h2>Categorías registradas</h2>
 
-            <button
-                type="button"
-                class="btn-nueva"
-                @click="abrirModalNueva"
-            >
-                Nueva categoría
+            <button @click="nuevaCategoria" type="button"
+    class="btn-nueva">
+                    Nueva categoría
             </button>
         </div>
 
@@ -65,7 +62,7 @@
                             <button
                                 type="button"
                                 class="btn-editar"
-                                @click="editarCategoria(categoria)"
+                                @click="editarCategoria(categoria.id)"
                             >
                                 Editar
                             </button>
@@ -86,247 +83,308 @@
         </div>
 
         <!-- Modal de creación y edición, muestra el modal cuando es verdadero -->
-        <div
-            
-            v-if="modalVisible"
-            class="modal-fondo"
-            @click.self="cancelarFormulario"
+<ModalFormulario
+    v-if="modalVisible"
+    :titulo="editando ? 'Editar categoría' : 'Nueva categoría'"
+    @cerrar="cancelarFormulario"
+>
+    <!-- Botón cerrar -->
+    <button
+        type="button"
+        class="btn-cerrar"
+        @click="cancelarFormulario"
+        aria-label="Cerrar"
+    >
+        &times;
+    </button>
+
+    <p class="texto-obligatorios">* Campos obligatorios</p>
+
+    <!-- Errores del formulario -->
+    <div v-if="errores.length" class="mensaje-error">
+        <p v-for="(error, index) in errores" :key="index">
+            {{ error }}
+        </p>
+    </div>
+
+    
+<form @submit.prevent="editando ? guardarEdicionCategoria() : guardarNuevaCategoria()">
+
+    <div class="campo">
+        <label>Nombre *</label>
+        <input
+            type="text"
+            v-model="formulario.nombre"
         >
-            <div class="modal-contenido">
+    </div>
 
-                <button
-                    type="button"
-                    class="btn-cerrar"
-                    @click="cancelarFormulario"
-                    aria-label="Cerrar"
-                >
-                    &times;
-                </button>
-                <!--titulo dinamico, verdadero=editar cat, falso=nueva cat-->
-                <h2>
-                    {{ editando ? 'Editar categoría' : 'Nueva categoría' }}
-                </h2>
+    <div class="campo">
+        <label>Descripción</label>
+        <textarea
+            v-model="formulario.descripcion"
+        ></textarea>
+    </div>
 
-                <p class="texto-obligatorios">* Campos obligatorios</p>
+    <div class="botones-formulario">
 
-                <!-- Errores del formulario -->
-                <div v-if="errores.length" class="mensaje-error">
-                    <p v-for="(error, index) in errores" :key="index">
-                        {{ error }}
-                    </p>
-                </div>
-                <!--@submit=detecta envio formulario, prevent evita recarga pagina-->
-                <form @submit.prevent="guardarCategoria">
+        <button type="submit" class="btn-guardar">
+            {{ editando ? 'Modificar' : 'Guardar' }}
+        </button>
 
-                    <div class="campo">
-                        <label>Nombre *</label>
+        <button
+            type="button"
+            class="btn-cancelar"
+            @click="cancelarFormulario"
+        >
+            Cancelar
+        </button>
 
-                        <input
-                            type="text"
-                            v-model="formulario.nombre"
-                        >
-                    </div>
+    </div>
 
-                    <div class="campo">
-                        <label>Descripción</label>
+</form>
 
-                        <textarea
-                            v-model="formulario.descripcion"
-                        ></textarea>
-                    </div>
+    
 
-                    <div class="botones-formulario">
-
-                        <button type="submit" class="btn-guardar">
-                            {{ editando ? 'Modificar' : 'Guardar' }}
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn-cancelar"
-                            @click="cancelarFormulario"
-                        >
-                            Cancelar
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </div>
-        </div>
+</ModalFormulario>
 
     </div>
 </template>
 
+
+
 <script setup>
-// ref=variables Reactivas,onMounted=ejecuta funcion cuando componente se monta en pantalla,
-// userCategoriasStore= permite acceder al store de categorias
 import { ref, onMounted } from 'vue'
+import ModalFormulario from '@/components/ModalFormulario.vue'
 import { useCategoriasStore } from '@/stores/categorias'
-// instancia de store para usar sus funciones
+import { useLoadingStore } from '@/stores/loading'
+
+// Instancias de los stores
 const categoriasStore = useCategoriasStore()
+const loadingStore = useLoadingStore()
 
-const categorias = ref([]) //guarda categorias q se muestran en la tabla
+// Variables reactivas
+const categorias = ref([])
+const errores = ref([])
+const mensaje = ref('')
 
-const errores = ref([]) //guarda mensajes de error q se muestran x pantalla
-const mensaje = ref('') //guarda msaje exito
+// Control del formulario y del modal
+const modalVisible = ref(false)
+const editando = ref(false)
+const categoriaEditandoId = ref(null)
 
-const editando = ref(false) //indica si estamos editando
-const categoriaEditandoId = ref(null) //editando x id
-
-const modalVisible = ref(false) //controla si modal esta abierto ocerrado
-
-const formulario = ref({//guarda datos del formulario
+// Datos del formulario
+const formulario = ref({
     nombre: '',
     descripcion: ''
 })
 
-// Cargar categorías, las obtenemos del store y las guardamos en la variable categorias
+// Cargar categorías
 const cargarCategorias = async () => {
     errores.value = []
 
+    loadingStore.mostrarLoading()
+
     try {
         await categoriasStore.getCategorias()
-        categorias.value = categoriasStore.categorias //copiamos las categorias del store en la variable
+        categorias.value = categoriasStore.categorias
+
     } catch (error) {
         errores.value = ['No se pudieron cargar las categorías']
+
+    } finally {
+        loadingStore.ocultarLoading()
     }
 }
 
-// prepara formulario para crear una categoría
-const abrirModalNueva = () => {
+// Limpiar formulario
+const limpiarFormulario = () => {
     formulario.value = {
         nombre: '',
         descripcion: ''
     }
 
-    editando.value = false //no estamos editando
-    categoriaEditandoId.value = null //limpia el identificador de la categoria q se está edit.
-
+    categoriaEditandoId.value = null
+    editando.value = false
     errores.value = []
-    mensaje.value = ''
-
-    modalVisible.value = true //abre el modal
 }
 
-// Crear o modificar una categoría
-const guardarCategoria = async () => {
-    errores.value = []
+// Abrir formulario para una nueva categoría
+const nuevaCategoria = () => {
+    limpiarFormulario()
     mensaje.value = ''
+    modalVisible.value = true
+}
+
+// Cerrar formulario y cancelar
+const cancelarFormulario = () => {
+    limpiarFormulario()
+    modalVisible.value = false
+}
+
+// Validar datos del formulario
+const validarFormulario = () => {
+    errores.value = []
 
     if (!formulario.value.nombre.trim()) {
         errores.value.push('El nombre es requerido')
     }
 
-    if (errores.value.length > 0) {
-        return
-    }
+    return errores.value.length === 0
+}
 
-    const datos = {
+// Preparar datos para enviar al backend
+const obtenerDatosFormulario = () => {
+    return {
         nombre: formulario.value.nombre,
         descripcion: formulario.value.descripcion
     }
+}
+
+// Guardar una categoría nueva
+const guardarNuevaCategoria = async () => {
+    mensaje.value = ''
+
+    if (!validarFormulario()) {
+        return
+    }
+
+    const datos = obtenerDatosFormulario()
+
+    loadingStore.mostrarLoading()
 
     try {
-        let respuesta
+        const respuesta = await categoriasStore.crearCategoria(datos)
 
-        if (editando.value) { //si editando verdadero, llama a funcion actualizarCat. del store
-            respuesta = await categoriasStore.actualizarCategoria(
-                categoriaEditandoId.value,
-                datos
-            )
-        } else { //si editando es falso, llama a funcion crearCat. del store
-            respuesta = await categoriasStore.crearCategoria(datos)
-        }
+        mensaje.value = respuesta.message
 
-        mensaje.value = respuesta.message //guardar mensaje de exito desde el backend
-        // limpiamos el formulario y cerramos el modal
-        formulario.value = {
-            nombre: '',
-            descripcion: ''
-        }
+        await cargarListadoActualizado()
 
-        editando.value = false
-        categoriaEditandoId.value = null
+        limpiarFormulario()
         modalVisible.value = false
 
-        await categoriasStore.getCategorias()
-        categorias.value = categoriasStore.categorias
-
     } catch (error) {
-        if (error.response?.data?.errores) {
-            errores.value = error.response.data.errores
-        } else if (error.response?.data?.message) {
-            errores.value = [error.response.data.message]
-        } else {
-            errores.value = [
-                editando.value
-                    ? 'No se pudo modificar la categoría'
-                    : 'No se pudo crear la categoría'
-            ]
-        }
+        manejarError(error, 'No se pudo crear la categoría')
+
+    } finally {
+        loadingStore.ocultarLoading()
     }
 }
 
-// Abrir modal para editar una categoría
-const editarCategoria = (categoria) => {
-    editando.value = true
-    categoriaEditandoId.value = categoria.id
-    //edicion de categoria, aparecen datos existentes de la categoria en el formulario
-    formulario.value = {
-        nombre: categoria.nombre,
-        descripcion: categoria.descripcion || ''
+// Guardar cambios de una categoría existente
+const guardarEdicionCategoria = async () => {
+     console.log('Se ejecutó guardarEdicionCategoria')
+    mensaje.value = ''
+
+    if (!validarFormulario()) {
+        return
     }
+
+    const datos = obtenerDatosFormulario()
+
+    loadingStore.mostrarLoading()
+
+    try {
+        const respuesta = await categoriasStore.actualizarCategoria(
+            categoriaEditandoId.value,
+            datos
+        )
+
+        mensaje.value = respuesta.message
+
+        await cargarListadoActualizado()
+
+        limpiarFormulario()
+        modalVisible.value = false
+
+    } catch (error) {
+        manejarError(error, 'No se pudo modificar la categoría')
+
+    } finally {
+        loadingStore.ocultarLoading()
+    }
+}
+
+// Actualizar listado de categorías
+const cargarListadoActualizado = async () => {
+    await categoriasStore.getCategorias()
+    categorias.value = categoriasStore.categorias
+}
+
+// Manejar errores del backend
+const manejarError = (error, mensajePorDefecto) => {
+    if (error.response?.data?.errores) {
+        errores.value = error.response.data.errores
+
+    } else if (error.response?.data?.message) {
+        errores.value = [error.response.data.message]
+
+    } else {
+        errores.value = [mensajePorDefecto]
+    }
+}
+
+// Obtener una categoría y abrir el modal para editar
+const editarCategoria = async (id) => {
 
     errores.value = []
     mensaje.value = ''
 
-    modalVisible.value = true
-}
+    loadingStore.mostrarLoading()
 
-// Cerrar modal y limpiar el formulario
-const cancelarFormulario = () => {
-    formulario.value = {
-        nombre: '',
-        descripcion: ''
+    try {
+
+        const categoria = await categoriasStore.getCategoria(id)
+
+        formulario.value = {
+            nombre: categoria.nombre,
+            descripcion: categoria.descripcion || ''
+        }
+
+        categoriaEditandoId.value = id
+        editando.value = true
+        modalVisible.value = true
+
+    } catch (error) {
+
+        errores.value = ['No se pudo cargar la categoría']
+
+    } finally {
+
+        loadingStore.ocultarLoading()
+
     }
-
-    editando.value = false
-    categoriaEditandoId.value = null
-
-    errores.value = []
-    modalVisible.value = false
 }
 
 // Eliminar categoría
-const eliminarCategoria = async (id) => { //recibe id de cat. a eliminar
+const eliminarCategoria = async (id) => {
     errores.value = []
     mensaje.value = ''
 
-    try { //si operacion exitosa, llama a funcion eliminarCat. del store y actualiza listado cat.
+    loadingStore.mostrarLoading()
+
+    try {
         const respuesta = await categoriasStore.eliminarCategoria(id)
 
         mensaje.value = respuesta.message
 
-        await categoriasStore.getCategorias()
-        categorias.value = categoriasStore.categorias
+        await cargarListadoActualizado()
 
     } catch (error) {
-        if (error.response?.data?.message) {
-            errores.value = [error.response.data.message]
-        } else {
-            errores.value = ['No se pudo eliminar la categoría']
-        }
+        manejarError(error, 'No se pudo eliminar la categoría')
+
+    } finally {
+        loadingStore.ocultarLoading()
     }
 }
 
-onMounted(() => { //vue monta la vista de cat. se ejcuta funcion cargarCAt. para mostrar listado de cat.
-    cargarCategorias()
+// Cargar categorías al ingresar a la vista
+onMounted(async () => {
+    await cargarCategorias()
 })
 </script>
 
 <style scoped>
+
 .categorias-page {
     padding: 30px;
 }

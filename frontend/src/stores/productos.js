@@ -1,21 +1,21 @@
 import { ref } from 'vue' // Traemos ref de Vue, para uardqr productos en variable reactiva ref([])
 import { defineStore } from 'pinia' //Trae defineStore(crrear store de pinia) desde  pinia
 import ProductoService from '@/services/ProductoService'//Importa el ProductoService. ProductoService.js 
-                                                        // se comunica con backend por medio de xios.
+                                                        // se comunica con backend por medio de axios.
 //@ representa carpeta src/== @/services/ProductoService== src/services/ProductoService.js
 
-export const useProductosStore = defineStore('productos', () => { //Creamos el Store d eproductos
+export const useProductosStore = defineStore('productos', () => { //Creamos el Store de productos
     //export= que este Store pueda ser utilizado desde otros archivos
     //const= Estamos creando una constante llamada: useProductosStore
     //Definestore, funcion de pinia importada antes q usamos para crear nuestro store
-    //() => {= sintaxis setup de Pinia
+    
 
     const productos = ref([]) //Sera nuestra lista de productos, importamos ref de Vue
                             //El array se llenara con productos que devuelva Flask
 
-    const getProductos = async () => {//Linea q crea funcion llamada getProductos, obtendremos "productos"
+    const getProductos = async () => {//crea funcion llamada getProductos, obtendremos "productos"
                                         //Async= operacion asincrona, nos comunicamos con varias instancias
-                                        //y eso nomes i9nstantaneo: Store → Service → Axios → Flask
+                                        //y eso no es i9nstantaneo: Store → Service → Axios → Flask
                                         //productos.js ↓ ProductoService.js ↓backend Flask
         const respuesta = await ProductoService.getAll() //Le pedimos al backend todos los productos
         productos.value = respuesta.data//Guardamos en el store los productos que llegan del backend
