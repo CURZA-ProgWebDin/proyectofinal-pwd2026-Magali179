@@ -2,7 +2,7 @@
 // JWT disponible y, si lo hay, lo envíe en la cabecera.
 
 
-import axios from 'axios' //traemos axios porque lo usamos para comunicrnos con Flask
+import axios from 'axios' //permite realizar solicitudes http para comunicrnos con Flask
 import { useAuthStore } from '@/stores/auth'//permite acceder al jwt q guardamos al iniciar sesion
 
 const api = axios.create({   //creamos nuestra propia instancia de axios llamada api

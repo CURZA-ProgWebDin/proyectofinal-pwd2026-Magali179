@@ -4,7 +4,7 @@ se devuelven todos los errores"""
 """importacion"""
 
 from sqlalchemy.exc import IntegrityError
-from app.models.producto import Producto # es necesario importarla
+from app.models.producto import Producto 
 from app.models import db
 from flask import Response, jsonify
 from app.controllers import Controller
@@ -20,9 +20,7 @@ class ProductoController (Controller):
         # Si existen productos, se devuelve la lista con código 200 (OK).
         # Si no existen productos, se devuelve una lista vacía ([]), también con código 200,
         # porque la consulta se ejecutó correctamente aunque no haya registros. 
-        # codigo 404 no es correcto en este caso, ya que no hubo error, simplemente no habia
-                # registros para mostrar
-
+        
         return jsonify(productos_to_dict), 200
     
     @staticmethod

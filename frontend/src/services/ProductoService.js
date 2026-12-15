@@ -12,7 +12,7 @@ const ProductoService = { //Creamos objeto llamado ProductoService, dentro vamos
     },
 
     create(datos) { //Envía los datos de un producto nuevo mediante POST
-        return api.post('/productos/', datos)
+        return api.post('/productos/', datos)//info ingresada en formulario
     },
 
     update(id, datos) { //Modificar un producto que ya existe, reibe 2 parametros id y datos
@@ -25,4 +25,4 @@ const ProductoService = { //Creamos objeto llamado ProductoService, dentro vamos
 
 }
 
-export default ProductoService
+export default ProductoService //permite que otros archivos importen este objeto, ej. el store

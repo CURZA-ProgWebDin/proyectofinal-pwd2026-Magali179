@@ -19,6 +19,19 @@
                 </button>
 
             </div>
+            <!--buscar libro-->
+            <div class="buscador-libros">
+                <input
+                    v-model="busqueda"
+                    type="text"
+                    placeholder="Buscar libro..."
+                    class="input-busqueda"
+                >
+
+                <button class="btn-busqueda" @click="buscarLibro" title="Buscar">
+                    <img src="@/assets/icons/buscar.svg" alt="Buscar">
+                </button>
+            </div>
 
             <!-- Mensaje de exito -->
             <div v-if="mensaje" class="mensaje-exito">
@@ -62,7 +75,7 @@
                     <tbody>
 
                         <tr
-                            v-for="producto in productosStore.productos"
+                            v-for="producto in librosFiltrados"
                             :key="producto.id"
                         >
                             <td>{{ producto.nombre }}</td>
@@ -97,6 +110,11 @@
                                     Eliminar
                                 </button>
 
+                            </td>
+                        </tr>
+                        <tr v-if="librosFiltrados.length === 0">
+                            <td :colspan="authStore.rol_user === 'admin' ? 8 : 7">
+                                No se encontraron libros.
                             </td>
                         </tr>
 
@@ -237,13 +255,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+
+import { ref, onMounted, computed } from 'vue'
 import ModalFormulario from '@/components/ModalFormulario.vue'
 import { useProductosStore } from '@/stores/productos'
 import { useCategoriasStore } from '@/stores/categorias'
 import { useProveedoresStore } from '@/stores/proveedores'
 import { useLoadingStore } from '@/stores/loading' /* permite q este archivo pueda utilizar el store */ 
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@/stores/auth'/*permite consultar info de autenticacion y rol*/
 /* de carga loadingStore.js */
 
 const productosStore = useProductosStore()
@@ -252,6 +271,20 @@ const proveedoresStore = useProveedoresStore()
 const authStore = useAuthStore()
 const loadingStore = useLoadingStore() /* constante q sera la referencia q utizamos para acceder */
 /*  al store de carga */
+
+/* Buscar libros */
+const busqueda = ref('')
+
+const buscarLibro = () => {
+    busqueda.value = busqueda.value.trim()
+}
+
+const librosFiltrados = computed(() => {
+    return productosStore.productos.filter(producto =>
+        producto.nombre.toLowerCase().includes(busqueda.value.toLowerCase())
+    )
+})
+
 
 const obtenerNombreCategoria = (categoriaId) => {
     const categoria = categoriasStore.categorias.find(
@@ -529,6 +562,41 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+
+/* Buscador de libros */
+.buscador-libros {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.input-busqueda {
+    padding: 8px 12px;
+    border: 1px solid #8b5e3c;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+}
+
+.input-busqueda:focus {
+    border-color: #6f452b;
+    box-shadow: 0 0 4px rgba(139, 94, 60, 0.4);
+}
+
+.btn-busqueda {
+    background-color: #8b5e3c;
+    border: none;
+    border-radius: 5px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.btn-busqueda img {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
 
 .btn-seleccionar,
 .btn-seleccionar:visited,

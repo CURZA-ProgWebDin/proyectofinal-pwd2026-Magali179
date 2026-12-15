@@ -29,6 +29,20 @@
                 </div>
 
             </div>
+            <!-- Buscador de movimientos -->
+            <div class="buscador-movimientos">
+                <input
+                    type="text"
+                    v-model="busqueda"
+                    @input="buscarMovimiento"
+                    placeholder="Buscar N° de movimiento..."
+                    class="input-busqueda"
+            />
+
+                <button type="button" class="btn-busqueda" @click="buscarMovimiento">
+                    <img src="@/assets/icons/buscar.svg" alt="Buscar">
+                </button>
+            </div>
 
             <div
                 v-if="errores.length"
@@ -139,9 +153,9 @@
                     <tbody>
 
                         <tr
-                            v-for="movimiento in movimientos"
+                            v-for="movimiento in movimientosFiltrados"
                             :key="movimiento.id"
-        >
+                        >
 
                         <td>{{ movimiento.id }}</td>
 
@@ -219,6 +233,19 @@ const motivo = ref('Venta')//Motivo del movimiento, venta
 const errorMovimiento = ref('')//Guarda mensaje si ocurre error al registrar el movimiento
 const mensajeMovimiento = ref('')//Guarda mensaje de confirmacion de movimiento, venta
 const loadingStore = useLoadingStore()
+
+/* Buscar movimientos */
+const busqueda = ref('')
+
+const buscarMovimiento = () => {
+    busqueda.value = busqueda.value.trim()
+}
+
+const movimientosFiltrados = computed(() => {
+    return movimientos.value.filter(movimiento =>
+        String(movimiento.id).includes(busqueda.value)
+    )
+})
 
 const columnas = computed(() => {//columnas-varibles/crea una propiedad llamada columnas
 
@@ -375,6 +402,41 @@ onMounted(async () => {
 
 </script>
 <style scoped>
+
+/* Buscador de movimientos */
+.buscador-movimientos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.input-busqueda {
+    padding: 8px 12px;
+    border: 1px solid #8b5e3c;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+}
+
+.input-busqueda:focus {
+    border-color: #6f452b;
+    box-shadow: 0 0 4px rgba(139, 94, 60, 0.4);
+}
+
+.btn-busqueda {
+    background-color: #8b5e3c;
+    border: none;
+    border-radius: 5px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.btn-busqueda img {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
 
 .movimientos-page {
     min-height: 100vh;

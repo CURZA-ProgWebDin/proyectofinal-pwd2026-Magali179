@@ -26,6 +26,19 @@
                     Nueva categoría
             </button>
         </div>
+        <!-- Buscador de categorías -->
+        <div class="buscador-categorias">
+            <input
+                type="text"
+                v-model="busqueda"
+                @input="buscarCategoria"
+                placeholder="Buscar categoría..."
+                class="input-busqueda"
+            />
+            <button type="button" class="btn-busqueda" @click="buscarCategoria">
+                <img src="@/assets/icons/buscar.svg" alt="Buscar">
+            </button>
+            </div>
 
         <!-- Listado de categorías -->
         <div class="lista-categorias">
@@ -48,9 +61,10 @@
                     <!--v-for recorre la lista y muestra-->
                     <tr
                         
-                        v-for="categoria in categorias"
+                        v-for="categoria in categoriasFiltradas"
                         :key="categoria.id"
                     >
+                    
                         <td>{{ categoria.nombre }}</td>
 
                         <td>
@@ -153,7 +167,7 @@
 
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import ModalFormulario from '@/components/ModalFormulario.vue'
 import { useCategoriasStore } from '@/stores/categorias'
 import { useLoadingStore } from '@/stores/loading'
@@ -167,6 +181,8 @@ const categorias = ref([])
 const errores = ref([])
 const mensaje = ref('')
 
+
+
 // Control del formulario y del modal
 const modalVisible = ref(false)
 const editando = ref(false)
@@ -176,6 +192,19 @@ const categoriaEditandoId = ref(null)
 const formulario = ref({
     nombre: '',
     descripcion: ''
+})
+
+/* Buscar categorías */
+const busqueda = ref('')
+
+const buscarCategoria = () => {
+    busqueda.value = busqueda.value.trim()
+}
+
+const categoriasFiltradas = computed(() => {
+    return categoriasStore.categorias.filter(categoria =>
+        categoria.nombre.toLowerCase().includes(busqueda.value.toLowerCase())
+    )
 })
 
 // Cargar categorías
@@ -385,16 +414,39 @@ onMounted(async () => {
 
 <style scoped>
 
-.categorias-page {
-    padding: 30px;
+/* Buscador de categorías */
+.buscador-categorias {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
 }
 
-.categorias-page h1 {
-    margin-bottom: 10px;
+.input-busqueda {
+    padding: 8px 12px;
+    border: 1px solid #8b5e3c;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
 }
 
-.categorias-page > p {
-    margin-bottom: 25px;
+.input-busqueda:focus {
+    border-color: #6f452b;
+    box-shadow: 0 0 4px rgba(139, 94, 60, 0.4);
+}
+
+.btn-busqueda {
+    background-color: #8b5e3c;
+    border: none;
+    border-radius: 5px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.btn-busqueda img {
+    width: 20px;
+    height: 20px;
+    display: block;
 }
 
 /* Encabezado del listado */

@@ -1,5 +1,5 @@
-import os
-from dotenv import load_dotenv
+import os #permite acceder a variables de entorno
+from dotenv import load_dotenv #varga variables del archivo .env
 
 load_dotenv(override=True)
 

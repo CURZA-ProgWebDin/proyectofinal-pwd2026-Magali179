@@ -25,6 +25,20 @@
                     </button>
                 </div>
             </div>
+            <!-- Buscador de ventas -->
+            <div class="buscador-ventas">
+                <input
+                    type="text"
+                    v-model="busqueda"
+                    @input="buscarVenta"
+                    placeholder="Buscar N° de venta..."
+                    class="input-busqueda"
+                />
+
+                <button type="button" class="btn-busqueda" @click="buscarVenta">
+                    <img src="@/assets/icons/buscar.svg" alt="Buscar">
+                </button>
+            </div>
 
             <!-- Mensaje de éxito -->
             <div v-if="mensaje" class="mensaje-exito">
@@ -61,7 +75,7 @@
 
                     <tbody>
                         <tr
-                            v-for="venta in ventasStore.ventas"
+                            v-for="venta in ventasFiltradas"
                             :key="venta.id"
                         >
                             <td>{{ venta.id }}</td>
@@ -427,7 +441,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 
 import ModalFormulario from '@/components/ModalFormulario.vue'
 
@@ -440,6 +454,19 @@ import { useUsuariosStore } from '@/stores/usuarios'
 const ventasStore = useVentasStore()
 const productosStore = useProductosStore()
 const loadingStore = useLoadingStore()
+
+/* Buscar ventas */
+const busqueda = ref('')
+
+const buscarVenta = () => {
+    busqueda.value = busqueda.value.trim()
+}
+
+const ventasFiltradas = computed(() => {
+    return ventasStore.ventas.filter(venta =>
+        String(venta.id).includes(busqueda.value)
+    )
+})
 
 const devolucionesStore = useDevolucionesStore()
 const usuariosStore = useUsuariosStore()
@@ -842,6 +869,41 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+
+/* Buscador de ventas */
+.buscador-ventas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.input-busqueda {
+    padding: 8px 12px;
+    border: 1px solid #8b5e3c;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+}
+
+.input-busqueda:focus {
+    border-color: #6f452b;
+    box-shadow: 0 0 4px rgba(139, 94, 60, 0.4);
+}
+
+.btn-busqueda {
+    background-color: #8b5e3c;
+    border: none;
+    border-radius: 5px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.btn-busqueda img {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
 .ventas-page {
     min-height: 100vh;
     padding: 30px;

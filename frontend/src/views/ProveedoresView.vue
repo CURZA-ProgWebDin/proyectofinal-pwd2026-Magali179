@@ -17,6 +17,20 @@
                 Nuevo proveedor
             </button>
         </div>
+        <!-- Buscador de proveedores -->
+        <div class="buscador-proveedores">
+            <input
+                type="text"
+                v-model="busqueda"
+                @input="buscarProveedor"
+                placeholder="Buscar proveedor..."
+                class="input-busqueda"
+            />
+
+            <button type="button" class="btn-busqueda" @click="buscarProveedor">
+                <img src="@/assets/icons/buscar.svg" alt="Buscar">
+            </button>
+        </div>
 
         <div v-if="mensaje" class="mensaje-exito">
             {{ mensaje }}
@@ -52,7 +66,7 @@
 
                 <tbody>
                     <tr
-                        v-for="proveedor in proveedores"
+                        v-for="proveedor in proveedoresFiltrados"
                         :key="proveedor.id"
                     >
                         <td>{{ proveedor.nombre }}</td>
@@ -166,7 +180,7 @@
 
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import ModalFormulario from '@/components/ModalFormulario.vue'
 import { useProveedoresStore } from '@/stores/proveedores'
 import { useLoadingStore } from '@/stores/loading'
@@ -189,6 +203,19 @@ const formulario = ref({
     contacto: '',
     telefono: '',
     email: ''
+})
+
+/* Buscar proveedores */
+const busqueda = ref('')
+
+const buscarProveedor = () => {
+    busqueda.value = busqueda.value.trim()
+}
+
+const proveedoresFiltrados = computed(() => {
+    return proveedoresStore.proveedores.filter(proveedor =>
+        proveedor.nombre.toLowerCase().includes(busqueda.value.toLowerCase())
+    )
 })
 
 const cargarProveedores = async () => {
@@ -344,6 +371,41 @@ onMounted(() => {
 </script>
 
 <style scoped>
+
+/* Buscador de proveedores */
+.buscador-proveedores {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.input-busqueda {
+    padding: 8px 12px;
+    border: 1px solid #8b5e3c;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+}
+
+.input-busqueda:focus {
+    border-color: #6f452b;
+    box-shadow: 0 0 4px rgba(139, 94, 60, 0.4);
+}
+
+.btn-busqueda {
+    background-color: #8b5e3c;
+    border: none;
+    border-radius: 5px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.btn-busqueda img {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
 .proveedores-page {
     padding: 30px;
 }

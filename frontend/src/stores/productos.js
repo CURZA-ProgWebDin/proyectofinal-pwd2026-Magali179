@@ -5,19 +5,12 @@ import ProductoService from '@/services/ProductoService'//Importa el ProductoSer
 //@ representa carpeta src/== @/services/ProductoService== src/services/ProductoService.js
 
 export const useProductosStore = defineStore('productos', () => { //Creamos el Store de productos
-    //export= que este Store pueda ser utilizado desde otros archivos
-    //const= Estamos creando una constante llamada: useProductosStore
-    //Definestore, funcion de pinia importada antes q usamos para crear nuestro store
     
+    const productos = ref([]) //El array se llenara con productos que devuelva backend Flask
+                            
 
-    const productos = ref([]) //Sera nuestra lista de productos, importamos ref de Vue
-                            //El array se llenara con productos que devuelva Flask
-
-    const getProductos = async () => {//crea funcion llamada getProductos, obtendremos "productos"
-                                        //Async= operacion asincrona, nos comunicamos con varias instancias
-                                        //y eso no es i9nstantaneo: Store → Service → Axios → Flask
-                                        //productos.js ↓ ProductoService.js ↓backend Flask
-        const respuesta = await ProductoService.getAll() //Le pedimos al backend todos los productos
+    const getProductos = async () => {//funcion getProductos, obtenemos todos los productos 
+        const respuesta = await ProductoService.getAll() 
         productos.value = respuesta.data//Guardamos en el store los productos que llegan del backend
     }
 
@@ -27,7 +20,7 @@ export const useProductosStore = defineStore('productos', () => { //Creamos el S
     }
 
     const crearProducto = async (datos) => { //Creando funcion Producto, la func recibe "datos"
-                                            //Async x q se va a comunicar con backend y debe esperar resp.
+                                            
         
         const respuesta = await ProductoService.create(datos)//await espera resp. de Flask antes de continuar
         return respuesta.data//Contiene lo que devolvio Flask

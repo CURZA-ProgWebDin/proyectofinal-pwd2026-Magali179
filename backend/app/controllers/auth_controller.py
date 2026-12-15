@@ -62,18 +62,19 @@ class AuthController:
         if errores:
             return jsonify({'errores': errores}), 422
 
-   
+        '''busca usuario en mediante sqlalchemy y valida si esta activo y si la contraseña es correcta'''
         user = db.session.execute(db.select(User).filter_by(nombre=nombre)).scalar_one_or_none()
 
         if user and user.activo == 'N':
             return jsonify({'message': 'Usuario inactivo'}), 401
 
+        '''comprueba contrasenia mediante modelo user y genera token de acceso con rol y nombre del usuario'''
         if user and user.validate_password(password):
             access_token = create_access_token(identity=str(user.id), additional_claims={
                 'rol': user.rol.nombre if user.rol else None
         }
     )
-
+            '''si login es exitoso backen responde con http y json con token,rol y nombre'''
             return jsonify({
                 'access_token': access_token,
                 'rol': user.rol.nombre if user.rol else None,

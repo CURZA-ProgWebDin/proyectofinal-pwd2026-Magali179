@@ -1,9 +1,9 @@
 
 import { ref } from 'vue'
-import { defineStore } from 'pinia'
-import AuthService from '@/services/AuthService'
+import { defineStore } from 'pinia' // crea el store de pinia
+import AuthService from '@/services/AuthService' // importa el servicio q se comunica con backend
 
-export const useAuthStore = defineStore(
+export const useAuthStore = defineStore( //crea un store llamado auth
     'auth',
     () => {
         const auth_user = ref('')
@@ -13,9 +13,11 @@ export const useAuthStore = defineStore(
 
         async function login(datos) {
             try {
+                //recive "respuesta" del backend con los datos del usuario y el token
+                //llama al AuthService.login() que hace la peticion al backend
                 const respuesta = await AuthService.login(datos)
                 const data = respuesta.data
-
+                // obtiene datos de la respuesta y los guarda en las variables del store
                 auth_user.value = data.nombre
                 jwt.value = data.access_token
                 rol_user.value = data.rol
@@ -26,7 +28,7 @@ export const useAuthStore = defineStore(
                     status_code: respuesta.status
                 }
 
-            } catch (error) {
+            } catch (error) { //si falla ejecuta logout para limpiar el store
                 logout()
 
                 const data = error.response?.data
